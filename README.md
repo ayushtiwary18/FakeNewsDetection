@@ -61,6 +61,8 @@ pip install sklearn
 
 pip install streamlit
 
+pip install newspaper3k
+
 # How to run ?
 
 Firstly, run the fnd.py file saperately and wait sometime 
