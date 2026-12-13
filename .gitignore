@@ -1,0 +1,21 @@
+# Python / Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Runtime database WAL/SHM files
+data/*.db-wal
+data/*.db-shm
+data/users.db
+
+# Uncomment below if redistributing without large raw datasets
+# data/raw/*.csv

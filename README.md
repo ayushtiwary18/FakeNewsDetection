@@ -1,107 +1,76 @@
-# Fake News Detection
+# JanchPadtaal AI — Fake News Detection Studio
 
-# Overview
+An end-to-end machine learning and Streamlit web application for automated news credibility verification, batch CSV scanning, and linguistic forensics.
 
-The Fake News Detection System is a machine learning–based web application that predicts whether a given news article is real or fake. It uses TF-IDF vectorization and a Logistic Regression model to analyze news content and provide accurate predictions.
+## Key Highlights
 
-The system includes:
+- **Anti-Leakage Data Pipeline**: Deduplicates `44,898` raw articles (`data/raw/Fake.csv` + `data/raw/True.csv`) into `39,094` unique articles and strips wire-service dateline tags like `(Reuters)` and embedded URLs so the classifier learns genuine journalistic patterns rather than source artifacts.
+- **Hybrid Feature Engineering (`85,009` features)**:
+  - **Word 1–2 n-gram TF-IDF** (`65,000` terms)
+  - **Lead Character 3–4 n-gram TF-IDF** (`20,000` subword features from the headline/lead)
+  - **Stylometric Forensics** (`9` bounded features: length, exclamation/question density, uppercase ratio, ALL-CAPS word ratio, digit ratio, quote density, average word length)
+- **Model Selection & Consensus**: Benchmarks `Calibrated LinearSVC`, `Soft-Voting Ensemble`, `SGD Classifier`, `Logistic Regression`, and `Complement Naive Bayes`.
+  - **Best Model**: `Calibrated LinearSVC` — **99.71% test accuracy**, **0.9973 F1**, **0.9999 ROC-AUC**, **0.0097 log-loss**, **0.9967 ± 0.0006 5-fold CV F1**.
+- **Interactive Streamlit Studio (`app.py`)**:
+  - Paste text or fetch any live article URL (`newspaper3k`)
+  - Interactive Plotly credibility gauge, multi-model consensus bars, token-level explainability ("why it predicted REAL vs FAKE"), and stylometric diagnostics
+  - Batch CSV scanner with downloadable scored results
+  - Model Benchmarks, Confusion Matrix, and ROC Curve visualizations
+  - **SQLite Authentication Store** (`data/users.db`) using salted `PBKDF2-HMAC-SHA256` (`src/auth.py`) + 1-click Guest Demo access
 
-- A backend (fnd.py) for model training and evaluation
-- A Streamlit-based frontend (ui.py) for user interaction
-- User authentication (login/signup) for security
-- URL-based text extraction for convenient analysis
+## Project Structure
 
-# Features
+```text
+├── app.py                      # Streamlit web studio entrypoint
+├── train.py                    # CLI entrypoint for model training & benchmarking
+├── requirements.txt            # Python dependencies
+├── README.md                   # Project documentation
+├── .gitignore
+├── .streamlit/
+│   └── config.toml             # Dark editorial Streamlit theme
+├── src/
+│   ├── __init__.py
+│   ├── config.py               # Centralized paths & environment constants
+│   ├── auth.py                 # SQLite user store + PBKDF2-HMAC-SHA256 auth
+│   ├── features.py             # Cleaning, stylometry & NewsFeatureExtractor
+│   ├── training.py             # Dataset loading, benchmarking, CV & export
+│   └── ui.py                   # Streamlit views & Plotly visualizations
+├── data/
+│   ├── raw/
+│   │   ├── Fake.csv            # Raw fake news corpus
+│   │   └── True.csv            # Raw real news corpus
+│   └── users.db                # SQLite authentication database
+├── models/
+│   ├── model_bundle.joblib     # Trained primary model, individual models & extractor
+│   ├── model_metrics.json      # Benchmark metrics, CV scores, ROC & confusion matrix
+│   ├── LRmodel.pkl             # Refreshed legacy Logistic Regression pickle
+│   └── vectorization.pkl       # Refreshed legacy TF-IDF vectorizer pickle
+├── assets/
+│   ├── breakingnews.jpg        # Hero banner background image
+│   └── label_distribution.png  # Cleaned class distribution chart
+└── tests/
+    ├── __init__.py
+    └── test_pipeline.py        # Unit & integration tests
+```
 
-- Machine learning–powered fake news classifier
-- TF-IDF text representation and Logistic Regression model
-- Interactive Streamlit UI
-- Secure login and signup functionality
-- Fake news detection via text input or news URL
-- Trained model and vectorizer saved as pickle files
-- Visual representation of prediction results
-- Easy to deploy
+## Quick Start
 
-# Technologies Used
+1. **Install dependencies**:
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-- Language - Python 3.13
-- Frontend - Streamlit
-- Backend - ML Logistic Regression (Scikit-learn)
-- Text Processing -	TF-IDF Vectorization
-- Dataset Handling -	Pandas
-- Data visualization - Matplotlib
-- Model Saving -	Pickle
-- Authentication -	Streamlit session state
+2. **(Optional) Retrain and benchmark models**:
+   ```bash
+   python train.py --plot
+   ```
 
-# Dataset
+3. **Run the Streamlit app**:
+   ```bash
+   streamlit run app.py
+   ```
 
-The dataset consists of labeled news articles with text content and corresponding truth labels (Fake or True).
-- Preprocessed to remove punctuation, stopwords, and special characters
-- Transformed using TF-IDF vectorizer
-- Split into training and testing sets (e.g., 80:20)
-
-# Installation & Setup
-1️⃣ Install Python - https://www.python.org/downloads/
-
-Watch the video to install python with ease - https://www.youtube.com/watch?v=t2_Q2BRzeEE&list=PL0--sAWljl5LEzNyN5Z4zlorThiIUYEV_  (From 8:01)
-
-Then, Check whether it is installed or not from command prompt by using the command - python --version
-
-2️⃣ Install Libraries
-
-Open Command prompt and run all the commands below one by one :-
-
-pip install pandas
-
-pip install numpy
-
-pip install matplotlib
-
-pip install sklearn
-
-pip install streamlit
-
-pip install newspaper3k
-
-# How to run ?
-
-Firstly, run the fnd.py file saperately and wait sometime 
-
-After that open ui.py and open command prompt in terminal 
-
-Run the Command- streamlit run ui.py
-
-It will redirect in browser show the Streamlit based UI
-
-# Usage Instructions
-
-Sign Up / Log In to access the system
-
-Navigate to the Fake News Detector page
-
-Choose an input mode:
-
-Paste news text directly
-
-Or enter a URL of a news article
-
-Click Predict
-
-View the result — “✅ Real” or “❌ Fake” 
-
-# Security Measures
-
-- Passwords hashed before storage
-- Session-based login/logout with st.session_state
-- Input sanitization for text and URLs
-- Restricted access to detection page unless logged in
-
-# Contributors
-
-Developer: Ayush Kumar Tiwary
-
-Project Type: Academic
-
-Framework: Streamlit + Scikit-learn
-
-# Note : Only The Hindu URL will work because maximum news websites block automated text extraction.
+4. **Run automated tests**:
+   ```bash
+   python -m unittest discover -s tests -v
+   ```
